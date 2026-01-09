@@ -1,0 +1,40 @@
+# Binaries
+forge
+forge.exe
+docforge
+docforge.exe
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+
+# Test binary
+*.test
+
+# Output of go build
+*.out
+
+# Go workspace file
+go.work
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# DOCFORGE specific
+forge.config.json
+.forge.scan.json
+docs/
+documentation/
+
+# Test projects
+test-projects/
+examples/
