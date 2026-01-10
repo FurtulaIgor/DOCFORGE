@@ -1,0 +1,33 @@
+DOCFORGE v1.0 - Zero-Install Distribution
+==========================================
+
+QUICK START
+-----------
+1. Read README_FIRST.md for full instructions
+2. Double-click run.bat
+3. Enter your project path
+4. Get documentation
+
+WHAT'S IN THIS FOLDER
+---------------------
+forge.exe         - DOCFORGE executable (pre-built)
+run.bat           - Easy-to-use runner script (double-click this)
+README_FIRST.md   - Complete user guide (start here)
+demo-project/     - Example project to test DOCFORGE
+INSTALL.txt       - This file
+
+WINDOWS ONLY (for now)
+----------------------
+This v1.0 distribution is optimized for Windows.
+macOS/Linux support coming in v1.1.
+
+NO INSTALLATION REQUIRED
+------------------------
+This is a portable distribution.
+No PATH modification, no installers, no admin rights needed.
+Just keep this folder and run it whenever you need documentation.
+
+NEED HELP?
+----------
+- Open README_FIRST.md for detailed instructions
+- GitHub: github.com/yourname/docforge
