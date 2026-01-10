@@ -1,9 +1,0 @@
-# This folder contains the distributable package for DOCFORGE
-# 
-# To create a release:
-# 1. Build forge.exe: go build -o dist/forge.exe
-# 2. Verify all files are present in dist/
-# 3. Zip the dist/ folder
-# 4. Distribute to users
-#
-# Users should receive the entire dist/ folder contents.

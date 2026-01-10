@@ -2,7 +2,28 @@
 
 Get up and running in 5 minutes.
 
-## Step 1: Install Go
+## Three Ways to Use DOCFORGE
+
+### Option 1: Portable Runner (Easiest - No Installation)
+
+**Windows only (v1.0)**
+
+1. Navigate to `dist/` folder in this repository
+2. Double-click `run.bat`
+3. When prompted:
+   - Enter the full path to your project
+   - Choose Normal or Rage mode
+4. Done! Check `<your-project>/docs/` for generated files
+
+**No Go required. No PATH setup. No manual commands.**
+
+DOCFORGE handles initialization and scanning automatically.
+
+---
+
+### Option 2: CLI (For Developers)
+
+#### Step 1: Install Go
 
 **Don't have Go?** Download from [https://go.dev/dl/](https://go.dev/dl/)
 
@@ -12,141 +33,173 @@ go version
 # Should show: go version go1.21.x or higher
 ```
 
-## Step 2: Get DOCFORGE
+#### Step 2: Build DOCFORGE
 
 ```bash
-# Clone or download the repository
+# Navigate to DOCFORGE repository
 cd d:\PROJEKTI\DOCFORGE
-```
 
-## Step 3: Build
-
-### Windows
-```powershell
-.\build.bat
-```
-
-### Linux/macOS
-```bash
-chmod +x build.sh
-./build.sh
-```
-
-### Manual Build
-```bash
-go mod download
+# Build
 go build -o forge main.go        # Linux/macOS
 go build -o forge.exe main.go    # Windows
 ```
 
-## Step 4: First Run
+#### Step 3: Use It
 
 ```bash
 # Navigate to any project
 cd \path\to\your\project
 
-# Initialize DOCFORGE
-forge init
-
-# Scan the project
-forge scan
-
-# Generate documentation
+# Generate documentation (DOCFORGE handles setup automatically)
 forge docs
-```
 
-## Step 5: Check Output
-
-```bash
-# Look in the docs/ folder
-ls docs/
-
-# You should see:
-# - README.md
-# - ARCHITECTURE.md
-# - ENV.md
-# - ONBOARDING.md
-```
-
-## 🔥 Try Rage Mode
-
-```bash
+# Or with Rage Mode
 forge docs --rage
 ```
 
-This adds senior developer warnings and red flags to the documentation.
+That's it. DOCFORGE automatically handles initialization and scanning.
 
-## Common Commands
+---
+
+### Option 3: Web UI (Visual Interface)
+
+#### Step 1: Install Node.js
+
+Download from [https://nodejs.org/](https://nodejs.org/)
+
+#### Step 2: Start the Web UI
 
 ```bash
-# Initialize with custom name
-forge init --name "My Awesome Project"
+cd d:\PROJEKTI\DOCFORGE\web
+npm install
+npm run dev
+```
 
-# Scan specific directory
-forge scan --path ./src
+#### Step 3: Use the Interface
 
-# Generate to custom directory
-forge docs --output documentation
+1. Open http://localhost:3000 in your browser
+2. Enter your project path
+3. Toggle Rage Mode (optional)
+4. Click "Generate Documentation"
+5. View rendered docs in the browser
 
-# Show help
-forge --help
-forge init --help
-forge scan --help
-forge docs --help
+The Web UI triggers the same engine as the CLI.
+
+---
+
+## What Gets Generated?
+
+```
+<your-project>/
+└── docs/
+    ├── README.md        ← Project overview
+    ├── ARCHITECTURE.md  ← System design
+    ├── ENV.md           ← Environment variables
+    └── ONBOARDING.md    ← Setup guide
 ```
 
 ## What Gets Detected?
 
-✅ Project type (Next.js, Laravel, Node.js, PHP, Go, Python)
-✅ Dependencies from package.json or composer.json
-✅ Docker configuration (Dockerfile, docker-compose.yml)
-✅ Environment variables from .env.example
+✅ Project type (Next.js, Laravel, Node.js, PHP, Go, Python)  
+✅ Dependencies from package.json or composer.json  
+✅ Docker configuration (Dockerfile, docker-compose.yml)  
+✅ Environment variables from .env.example  
 ✅ Project structure and folder layout
+
+## Rage Mode 🔥
+
+Rage Mode adds senior developer commentary:
+
+**OFF (default):** Professional, calm documentation  
+**ON:** Aggressive warnings, red flags, survival tips
+
+Enable via:
+- **CLI:** `forge docs --rage`
+- **Portable:** Select option 2 when prompted
+- **Web UI:** Toggle the Rage Mode switch
+
+## Common Questions
+
+### "Do I need to run init or scan manually?"
+No. DOCFORGE handles setup automatically. Just generate.
+
+### "Does it work without Go?"
+Yes, if you use the portable runner (`dist/run.bat`).
+
+### "Does it upload my code?"
+No. DOCFORGE runs 100% locally. Your code never leaves your machine.
+
+### "Can I use the Web UI for any project?"
+Yes. Enter any local project path and it works the same as the CLI.
 
 ## Troubleshooting
 
-### "go: command not found"
-Install Go from https://go.dev/dl/
+### Portable Runner
 
-### "forge: command not found"
-Use `./forge` (Linux/macOS) or `.\forge.exe` (Windows)
+**"forge.exe not found"**  
+→ Make sure `forge.exe` is in the same folder as `run.bat`
 
-### "config not found"
-Run `forge init` first
+**"Path not found"**  
+→ Use absolute paths like `C:\Projects\MyApp`, not relative paths
 
-### "not scanned yet"
-Run `forge scan` before `forge docs`
+### CLI
 
-## Next Steps
+**"go: command not found"**  
+→ Install Go from https://go.dev/dl/
 
-- Read **README.md** for full documentation
-- Check **DEMO.md** for hackathon demo script
-- See **ARCHITECTURE_DOCFORGE.md** for technical details
-- Review **CONTRIBUTING.md** to contribute
+**"forge: command not found"**  
+→ Use `./forge` (Linux/macOS) or `.\forge.exe` (Windows)
 
-## Example Workflow
+### Web UI
 
+**"DOCFORGE executable not found"**  
+→ Build `forge.exe` in the repository root first
+
+## Example Workflows
+
+### Using Portable Runner
+```
+1. Open dist/run.bat
+2. Paste: C:\Users\Me\Projects\MyApp
+3. Select: 1 (Normal) or 2 (Rage)
+4. Done! Check C:\Users\Me\Projects\MyApp\docs\
+```
+
+### Using CLI
 ```bash
-# 1. Build DOCFORGE
+# Build once
 cd d:\PROJEKTI\DOCFORGE
 go build -o forge.exe main.go
 
-# 2. Test on a project
+# Use anywhere
 cd \path\to\nextjs-app
-d:\PROJEKTI\DOCFORGE\forge.exe init
-d:\PROJEKTI\DOCFORGE\forge.exe scan
 d:\PROJEKTI\DOCFORGE\forge.exe docs
+```
 
-# 3. Check the generated docs
-start docs\README.md
+### Using Web UI
+```
+1. cd d:\PROJEKTI\DOCFORGE\web
+2. npm run dev
+3. Open http://localhost:3000
+4. Enter project path
+5. Click Generate
 ```
 
 ## Pro Tips
 
-💡 Run `forge scan` whenever your dependencies change
-💡 Use `--rage` mode for entertaining documentation
-💡 Commit generated docs to git for team visibility
-💡 Re-run `forge docs` to update documentation
+💡 Use portable runner for non-technical users  
+💡 Use CLI for fastest workflow  
+💡 Use Web UI for visual feedback and demos  
+💡 Enable Rage Mode for entertaining documentation  
+💡 Re-run docs generation anytime code changes
+
+---
+
+## Next Steps
+
+- Read **README.md** for complete documentation
+- Check **DEMO.md** for hackathon demo script
+- See **dist/README_FIRST.md** for portable runner details
 
 ---
 

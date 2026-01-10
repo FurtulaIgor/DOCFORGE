@@ -10,7 +10,7 @@ export function RageToggle({ enabled, onChange }: RageToggleProps) {
       className={`w-full flex items-center justify-between rounded-lg p-4 transition-all duration-200 cursor-pointer group ${
         enabled
           ? "bg-primary/10 border-2 border-primary shadow-lg shadow-primary/20"
-          : "bg-secondary border-2 border-dashed border-border hover:border-primary/50 hover:bg-secondary/80"
+          : "bg-secondary/80 border-2 border-dashed border-border hover:border-primary/50"
       }`}
     >
       <div className="flex-1 text-left">

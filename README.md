@@ -2,7 +2,48 @@
 
 **Auto-generate production-grade documentation from any codebase in seconds.**
 
-DOCFORGE is a CLI-first developer tool that scans real code repositories and automatically generates comprehensive, senior-engineer-quality documentation. Perfect for hackathons, onboarding, and keeping docs in sync with code.
+DOCFORGE is a developer tool that scans real code repositories and automatically generates comprehensive, senior-engineer-quality documentation. Perfect for hackathons, onboarding, and keeping docs in sync with code.
+
+## How DOCFORGE Works
+
+DOCFORGE operates 100% locally on your machine:
+
+1. **Automatic Setup** - DOCFORGE handles initialization and scanning automatically
+2. **Code Analysis** - Scans your repository structure, dependencies, Docker config, and environment variables
+3. **Documentation Generation** - Creates professional markdown files based on real code, not guesses
+4. **No Cloud Required** - Everything runs locally, your code never leaves your machine
+
+The engine is single-threaded and deterministic - same code always produces the same documentation.
+
+## Ways to Use DOCFORGE
+
+### CLI (Command Line)
+```bash
+# Generate documentation
+forge docs
+
+# Generate with Rage Mode
+forge docs --rage
+```
+
+### Portable Runner (Windows)
+1. Navigate to `dist/` folder
+2. Double-click `run.bat`
+3. Enter your project path
+4. Select mode (Normal or Rage)
+5. Done - check `<your-project>/docs/`
+
+No installation, no PATH setup, no Go required.
+
+### Web UI (Forge UI)
+1. Start the web interface: `cd web && npm run dev`
+2. Open http://localhost:3000
+3. Enter project path
+4. Toggle Rage Mode (optional)
+5. Click "Generate Documentation"
+6. View rendered docs in the browser
+
+The Web UI triggers the same engine as the CLI - it's a control and visualization layer.
 
 ## Features
 
@@ -11,7 +52,8 @@ DOCFORGE is a CLI-first developer tool that scans real code repositories and aut
 - 🐳 **Docker Aware** - Detects and documents Docker configurations
 - 🔐 **Environment Mapping** - Extracts and documents required env variables
 - 📝 **Multiple Outputs** - Generates README, ARCHITECTURE, ENV, and ONBOARDING docs
-- 🔥 **Rage Mode** - Adds senior-dev style warnings and red flags with `--rage` flag
+- 🔥 **Rage Mode** - Adds senior-dev style warnings and red flags (optional)
+- 🏠 **100% Local** - No cloud, no uploads, no external dependencies
 
 ## Installation
 
@@ -38,62 +80,17 @@ go build -o forge main.go
 ## Quick Start
 
 ```bash
-# 1. Navigate to your project directory
+# Navigate to your project directory
 cd /path/to/your/project
 
-# 2. Initialize DOCFORGE
-./forge init
-
-# 3. Scan the repository
-./forge scan
-
-# 4. Generate documentation
+# Generate documentation (DOCFORGE handles setup automatically)
 ./forge docs
 
-# 5. (Optional) Generate with senior-dev warnings
+# Or with Rage Mode for senior-dev commentary
 ./forge docs --rage
 ```
 
-## Commands
-
-### `forge init`
-
-Initialize DOCFORGE configuration in the current directory.
-
-```bash
-forge init
-forge init --name "My Project" --output "documentation"
-```
-
-**Flags:**
-- `-n, --name` - Project name (defaults to directory name)
-- `-o, --output` - Output directory for generated docs (default: "docs")
-
-### `forge scan`
-
-Analyze the repository structure and detect project type, dependencies, Docker config, and environment variables.
-
-```bash
-forge scan
-forge scan --path ./src
-```
-
-**Flags:**
-- `-p, --path` - Path to scan (default: current directory)
-
-### `forge docs`
-
-Generate production-grade documentation based on scan results.
-
-```bash
-forge docs
-forge docs --rage
-forge docs --output custom-docs
-```
-
-**Flags:**
-- `--rage` - Enable aggressive senior-dev style output with warnings and red flags
-- `-o, --output` - Override output directory from config
+That's it. DOCFORGE automatically handles initialization and scanning.
 
 ## Generated Documentation
 
@@ -127,16 +124,18 @@ DOCFORGE creates four markdown files:
 
 ## Rage Mode 🔥
 
-Enable `--rage` mode for brutally honest documentation that includes:
+Rage Mode is an optional mode that adds brutally honest commentary:
 
 - ⚠️ **Security warnings** - Missing env files, exposed secrets
-- 🚨 **Red flags** - No tests, dependency hell, architectural issues
+- 🚨 **Red flags** - No tests, dependency issues, architectural problems
 - 💀 **Reality checks** - Onboarding gotchas and survival tips
 - 📝 **Strong language** - Professional but direct feedback
 
 ```bash
 forge docs --rage
 ```
+
+The OFF state is calm and professional. The ON state is aggressive and opinionated.
 
 ## Project Structure
 
@@ -153,6 +152,12 @@ docforge/
 │   │   └── scanner.go   # Project detection, parsing
 │   └── generator/       # Documentation generation
 │       └── generator.go # Markdown file builders
+├── dist/                # Portable distribution
+│   ├── run.bat          # Windows runner (no installation)
+│   └── demo-project/    # Example project
+├── web/                 # Web UI (Forge UI)
+│   ├── app/             # Next.js pages
+│   └── components/      # React components
 └── go.mod               # Dependencies
 ```
 
@@ -165,34 +170,9 @@ docforge/
 - ✅ **Go** - Detects go.mod
 - ✅ **Python** - Detects requirements.txt or pyproject.toml
 
-## Scanning Capabilities
-
-### File Detection
-- package.json / composer.json
-- Dockerfile / docker-compose.yml
-- .env.example / .env.sample
-- Configuration files
-- Project structure
-
-### Dependency Parsing
-- NPM packages (package.json)
-- Composer packages (composer.json)
-- Version extraction
-
-### Docker Analysis
-- Base images
-- Exposed ports
-- Service definitions
-- Multi-container setups
-
-### Environment Variables
-- Variable names from .env.example
-- Smart descriptions based on naming
-- Security categorization
-
 ## Configuration
 
-The `forge.config.json` file stores project settings:
+The `forge.config.json` file stores project settings and is created automatically:
 
 ```json
 {
@@ -214,10 +194,18 @@ The `forge.config.json` file stores project settings:
 
 ### Prerequisites
 - Go 1.21 or higher
+- Node.js 18+ (for Web UI only)
 
 ### Build
 ```bash
 go build -o forge main.go
+```
+
+### Build Web UI
+```bash
+cd web
+npm install
+npm run dev
 ```
 
 ### Run Tests
@@ -225,19 +213,21 @@ go build -o forge main.go
 go test ./...
 ```
 
-### Add Dependencies
-```bash
-go get github.com/some/package
-go mod tidy
-```
-
 ## Demo Tips (Hackathon)
 
-1. **Setup (10 seconds)** - Show `forge init` creating config
-2. **Scan (20 seconds)** - Run `forge scan` on a real project
-3. **Generate (15 seconds)** - Create docs with `forge docs`
-4. **Rage Mode (30 seconds)** - Show `forge docs --rage` for entertainment
-5. **Show Output (45 seconds)** - Open generated README and ARCHITECTURE files
+**Using Portable Runner:**
+1. **Setup (10 seconds)** - Double-click run.bat
+2. **Select (10 seconds)** - Paste project path, choose mode
+3. **Generate (30 seconds)** - DOCFORGE does everything automatically
+4. **Show Output (60 seconds)** - Open generated files
+5. **Rage Mode (30 seconds)** - Regenerate with rage for entertainment
+
+**Using Web UI:**
+1. **Launch (5 seconds)** - Show the interface
+2. **Input (10 seconds)** - Paste project path, toggle Rage Mode
+3. **Generate (30 seconds)** - Click button, show loading state
+4. **View (60 seconds)** - Navigate tabs, show rendered markdown
+5. **Explain (15 seconds)** - "Same engine, different interface"
 
 Total: **< 2 minutes** ⏱️
 
@@ -249,6 +239,7 @@ Total: **< 2 minutes** ⏱️
 - [ ] GitHub Action for automatic doc updates
 - [ ] API documentation extraction
 - [ ] Diagram generation
+- [ ] macOS/Linux portable runners
 
 ## Contributing
 
@@ -268,6 +259,8 @@ MIT License - do whatever you want with this code.
 Because documentation always lags behind code. DOCFORGE closes that gap by:
 
 - ✅ Generating docs from ACTUAL code, not guesses
+- ✅ Running 100% locally (your code never leaves your machine)
+- ✅ Handling setup automatically (no manual init/scan steps)
 - ✅ Keeping docs synchronized with reality
 - ✅ Saving hours of manual documentation work
 - ✅ Helping new developers onboard faster
