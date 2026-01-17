@@ -6,6 +6,10 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
+
+	"golang.org/x/text/encoding/unicode"
+	"golang.org/x/text/transform"
 )
 
 // Scanner handles repository analysis
@@ -29,11 +33,11 @@ type ScanResult struct {
 
 // DockerInfo contains Docker-related information
 type DockerInfo struct {
-	HasDockerfile       bool     `json:"has_dockerfile"`
-	HasDockerCompose    bool     `json:"has_docker_compose"`
-	Services            []string `json:"services"`
-	ExposedPorts        []string `json:"exposed_ports"`
-	BaseImage           string   `json:"base_image"`
+	HasDockerfile    bool     `json:"has_dockerfile"`
+	HasDockerCompose bool     `json:"has_docker_compose"`
+	Services         []string `json:"services"`
+	ExposedPorts     []string `json:"exposed_ports"`
+	BaseImage        string   `json:"base_image"`
 }
 
 // NewScanner creates a new repository scanner
@@ -239,7 +243,9 @@ func (s *Scanner) parseDockerfile(info *DockerInfo) {
 		return
 	}
 
-	lines := strings.Split(string(data), "\n")
+	// Normalize to UTF-8
+	content := normalizeToUTF8(data)
+	lines := strings.Split(content, "\n")
 	for _, line := range lines {
 		line = strings.TrimSpace(line)
 
@@ -265,24 +271,26 @@ func (s *Scanner) parseDockerfile(info *DockerInfo) {
 func (s *Scanner) parseDockerCompose(info *DockerInfo) {
 	// Simple parsing - look for service definitions
 	files := []string{"docker-compose.yml", "docker-compose.yaml"}
-	
+
 	for _, file := range files {
 		data, err := os.ReadFile(filepath.Join(s.rootPath, file))
 		if err != nil {
 			continue
 		}
 
-		lines := strings.Split(string(data), "\n")
+		// Normalize to UTF-8
+		content := normalizeToUTF8(data)
+		lines := strings.Split(content, "\n")
 		inServices := false
-		
+
 		for _, line := range lines {
 			trimmed := strings.TrimSpace(line)
-			
+
 			if trimmed == "services:" {
 				inServices = true
 				continue
 			}
-			
+
 			if inServices && strings.HasSuffix(trimmed, ":") && !strings.HasPrefix(trimmed, " ") {
 				// This is a service name
 				serviceName := strings.TrimSuffix(trimmed, ":")
@@ -291,7 +299,7 @@ func (s *Scanner) parseDockerCompose(info *DockerInfo) {
 				}
 			}
 		}
-		
+
 		break
 	}
 }
@@ -307,41 +315,152 @@ func (s *Scanner) checkEnvFile() bool {
 	return false
 }
 
+// normalizeToUTF8 converts raw bytes to valid UTF-8 string
+func normalizeToUTF8(data []byte) string {
+	// Strip UTF-8 BOM if present
+	if len(data) >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF {
+		data = data[3:]
+	}
+
+	// Check for UTF-16 BOM (LE or BE)
+	if len(data) >= 2 {
+		if data[0] == 0xFF && data[1] == 0xFE {
+			// UTF-16 LE BOM
+			utf16Decoder := unicode.UTF16(unicode.LittleEndian, unicode.UseBOM).NewDecoder()
+			decoded, _, err := transform.Bytes(utf16Decoder, data)
+			if err == nil {
+				return string(decoded)
+			}
+		} else if data[0] == 0xFE && data[1] == 0xFF {
+			// UTF-16 BE BOM
+			utf16Decoder := unicode.UTF16(unicode.BigEndian, unicode.UseBOM).NewDecoder()
+			decoded, _, err := transform.Bytes(utf16Decoder, data)
+			if err == nil {
+				return string(decoded)
+			}
+		}
+	}
+
+	// Check if data contains NUL bytes
+	if hasNUL(data) {
+		// Presence of NUL bytes suggests UTF-16 encoding
+		// Try UTF-16 LE (most common on Windows)
+		utf16LEDecoder := unicode.UTF16(unicode.LittleEndian, unicode.IgnoreBOM).NewDecoder()
+		decoded, _, err := transform.Bytes(utf16LEDecoder, data)
+		if err == nil && utf8.Valid(decoded) && !hasNUL(decoded) {
+			return string(decoded)
+		}
+
+		// Try UTF-16 BE
+		utf16BEDecoder := unicode.UTF16(unicode.BigEndian, unicode.IgnoreBOM).NewDecoder()
+		decoded, _, err = transform.Bytes(utf16BEDecoder, data)
+		if err == nil && utf8.Valid(decoded) && !hasNUL(decoded) {
+			return string(decoded)
+		}
+
+		// Fallback: strip all NUL bytes
+		return stripNUL(data)
+	}
+
+	// No NUL bytes and valid UTF-8: return as-is
+	if utf8.Valid(data) {
+		return string(data)
+	}
+
+	// Final fallback: ensure valid UTF-8
+	return strings.ToValidUTF8(string(data), "")
+}
+
+// hasNUL checks if byte slice contains any NUL (0x00) bytes
+func hasNUL(data []byte) bool {
+	for _, b := range data {
+		if b == 0x00 {
+			return true
+		}
+	}
+	return false
+}
+
+// stripNUL removes all NUL bytes from data and returns as string
+func stripNUL(data []byte) string {
+	result := make([]byte, 0, len(data))
+	for _, b := range data {
+		if b != 0x00 {
+			result = append(result, b)
+		}
+	}
+	return string(result)
+}
+
 // parseEnvExample parses environment variable names from .env.example
 func (s *Scanner) parseEnvExample() []string {
 	envFiles := []string{".env.example", ".env.sample", ".env.template"}
-	
+
 	for _, file := range envFiles {
 		data, err := os.ReadFile(filepath.Join(s.rootPath, file))
 		if err != nil {
 			continue
 		}
 
+		// Normalize to UTF-8
+		content := normalizeToUTF8(data)
+
 		var vars []string
-		lines := strings.Split(string(data), "\n")
-		
+		lines := strings.Split(content, "\n")
+
 		for _, line := range lines {
-			line = strings.TrimSpace(line)
-			
+			// Remove NUL bytes and BOM from each line
+			line = strings.ReplaceAll(line, "\x00", "")
+			line = strings.TrimSpace(strings.TrimPrefix(line, "\uFEFF"))
+
 			// Skip comments and empty lines
 			if line == "" || strings.HasPrefix(line, "#") {
 				continue
 			}
-			
+
 			// Extract variable name
 			parts := strings.SplitN(line, "=", 2)
 			if len(parts) >= 1 {
 				varName := strings.TrimSpace(parts[0])
-				if varName != "" {
+				// Ensure only valid ASCII characters
+				if varName != "" && isValidEnvVarName(varName) {
 					vars = append(vars, varName)
 				}
 			}
 		}
-		
+
 		return vars
 	}
-	
+
 	return []string{}
+}
+
+// isValidEnvVarName checks if a string is a valid environment variable name
+func isValidEnvVarName(name string) bool {
+	if name == "" {
+		return false
+	}
+	for _, ch := range name {
+		// Allow alphanumeric and underscore only
+		if !((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z') || (ch >= '0' && ch <= '9') || ch == '_') {
+			return false
+		}
+	}
+	return true
+}
+
+// SanitizeForMarkdown removes NUL bytes and ensures valid UTF-8
+// This prevents binary corruption in markdown files
+func SanitizeForMarkdown(s string) string {
+	// Remove all NUL bytes
+	s = strings.ReplaceAll(s, "\x00", "")
+	// Strip BOM
+	s = strings.TrimPrefix(s, "\uFEFF")
+	// Ensure valid UTF-8
+	if !utf8.ValidString(s) {
+		s = strings.ToValidUTF8(s, "")
+	}
+	return s
 }
 
 // fileExists checks if a file exists in the root path

@@ -68,7 +68,7 @@ export default function Home() {
               DOCFORGE
             </h1>
             <p className="text-xl text-muted-foreground">
-              Documentation forged from real code.
+              Generate honest documentation from real code.
             </p>
           </div>
 
@@ -77,7 +77,7 @@ export default function Home() {
             {/* Project Path Input */}
             <div className="space-y-2">
               <label className="text-sm font-medium text-foreground block text-left">
-                Project Path
+                Project Folder
               </label>
               <div className="relative">
                 <FolderOpen className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
@@ -90,7 +90,7 @@ export default function Home() {
                 />
               </div>
               <p className="text-xs text-muted-foreground text-left">
-                Enter the full path to the project you want to document
+                Select the local project you want to document.
               </p>
             </div>
 
@@ -115,13 +115,9 @@ export default function Home() {
           </div>
 
           {/* Info */}
-          <div className="text-sm text-muted-foreground space-y-2">
+          <div className="text-sm text-muted-foreground">
             <p>
-              DOCFORGE analyzes your codebase and generates comprehensive
-              documentation.
-            </p>
-            <p className="text-xs">
-              Generated files: README.md, ARCHITECTURE.md, ENV.md, ONBOARDING.md
+              Comprehensive documentation generated from your actual codebase.
             </p>
           </div>
         </div>

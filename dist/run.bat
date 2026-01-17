@@ -127,6 +127,9 @@ if %ERRORLEVEL% EQU 0 (
     echo   - ENV.md (if applicable)
     echo   - ONBOARDING.md
     echo.
+    echo Opening Forge UI for preview...
+    start http://localhost:3000
+    echo.
 ) else (
     echo.
     echo ============================================

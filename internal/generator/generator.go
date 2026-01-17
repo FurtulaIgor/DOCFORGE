@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode"
 
 	"github.com/docforge/docforge/internal/scanner"
 )
@@ -147,9 +148,13 @@ func (g *Generator) buildEnv() string {
 		sb.WriteString("|----------|-------------|----------|\n")
 
 		for _, envVar := range g.scanResult.EnvVars {
-			description := g.guessEnvDescription(envVar)
+			clean := sanitizeEnvVarName(envVar)
+			if clean == "" {
+				continue
+			}
+			description := g.guessEnvDescription(clean)
 			required := "Yes"
-			sb.WriteString(fmt.Sprintf("| `%s` | %s | %s |\n", envVar, description, required))
+			sb.WriteString(fmt.Sprintf("| `%s` | %s | %s |\n", clean, description, required))
 		}
 
 		sb.WriteString("\n")
@@ -521,9 +526,13 @@ func (g *Generator) getRageEnvWarnings() string {
 
 	// Check for suspicious env var names
 	for _, envVar := range g.scanResult.EnvVars {
-		lower := strings.ToLower(envVar)
+		clean := sanitizeEnvVarName(envVar)
+		if clean == "" {
+			continue
+		}
+		lower := strings.ToLower(clean)
 		if strings.Contains(lower, "password") || strings.Contains(lower, "secret") || strings.Contains(lower, "key") {
-			sb.WriteString(fmt.Sprintf("⚠️ `%s` contains sensitive data - HANDLE WITH CARE\n", envVar))
+			sb.WriteString(fmt.Sprintf("⚠️ `%s` contains sensitive data - HANDLE WITH CARE\n", clean))
 		}
 	}
 
@@ -553,8 +562,30 @@ func (g *Generator) getRageOnboardingWarnings() string {
 	return sb.String()
 }
 
+// sanitizeEnvVarName removes NUL bytes and non-ASCII characters
+func sanitizeEnvVarName(s string) string {
+	var b strings.Builder
+	for _, r := range s {
+		if r == 0 {
+			continue // remove NUL bytes
+		}
+		if r <= unicode.MaxASCII {
+			b.WriteRune(r)
+		}
+	}
+	return strings.TrimSpace(b.String())
+}
+
 // writeFile writes content to a file in the output directory
 func (g *Generator) writeFile(outputDir, filename, content string) error {
+	// Hard-remove NUL bytes BEFORE sanitization
+	content = strings.ReplaceAll(content, "\x00", "")
+	// Strip BOM if present
+	content = strings.TrimPrefix(content, "\uFEFF")
+	// Sanitize content to remove NUL bytes and ensure valid UTF-8
+	content = scanner.SanitizeForMarkdown(content)
+	// Hard-remove NUL bytes AFTER sanitization (defense in depth)
+	content = strings.ReplaceAll(content, "\x00", "")
 	path := filepath.Join(outputDir, filename)
 	return os.WriteFile(path, []byte(content), 0644)
 }

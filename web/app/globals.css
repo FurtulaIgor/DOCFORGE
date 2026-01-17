@@ -39,6 +39,8 @@
 /* Custom markdown styles */
 .markdown-content {
   @apply text-foreground;
+  font-feature-settings: normal;
+  font-variant: normal;
 }
 
 .markdown-content h1 {
@@ -70,7 +72,10 @@
 }
 
 .markdown-content code {
-  @apply bg-muted px-1.5 py-0.5 rounded text-sm font-mono;
+  @apply bg-muted px-1.5 py-0.5 rounded text-sm;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+  font-feature-settings: normal;
+  font-variant-ligatures: none;
 }
 
 .markdown-content pre {
@@ -91,11 +96,14 @@
 
 .markdown-content table {
   @apply w-full border-collapse mb-4;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
 }
 
 .markdown-content th,
 .markdown-content td {
   @apply border border-border px-4 py-2;
+  font-feature-settings: normal;
+  font-variant-ligatures: none;
 }
 
 .markdown-content th {
